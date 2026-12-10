@@ -2,6 +2,14 @@
 
 All notable changes to **MarkFlow** will be documented in this file.
 
+## [v0.1.6] - 2026-12-10
+
+### 🔗 Relative Link Resolution
+- **External & Subdirectory Links**: Fixed relative Markdown link resolution (`file.md`, `./sub/file.md`, `../other.md`) so links resolve against the active document's directory rather than the workspace root—working seamlessly for files opened outside the workspace as well as nested workspace folders.
+- **Side Inspector & Editor Consistency**: Updated both Side Inspector preview navigation and `Ctrl/Cmd + click` in CodeMirror editor to use the same document-relative path resolution.
+
+---
+
 ## [v0.1.5] - 2026-09-25
 
 ### 📑 Tab Persistence Across Restarts
