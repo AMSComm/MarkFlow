@@ -13,6 +13,7 @@ import {
   clearPreviewHighlights,
   setActivePreviewMatchIndex,
 } from '../../utils/previewSearch'
+import { resolveLinkTarget } from '../../utils/linkPath'
 
 interface MarkdownPreviewProps {
   content: string
@@ -421,26 +422,13 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
       return
     }
 
-    // 2. Parse file path and anchor
-    let filePath = rawHref
-    let anchor: string | null = null
-    const hashIdx = filePath.indexOf('#')
-    if (hashIdx !== -1) {
-      anchor = filePath.slice(hashIdx + 1)
-      filePath = filePath.slice(0, hashIdx)
-    }
-
-    const { tabs, activeTabId } = useWorkspaceStore.getState()
+    // 2. Parse file path and anchor relative to the currently viewed document
+    const { tabs, activeTabId, inspector } = useWorkspaceStore.getState()
     const activeTab = tabs.find((t) => t.id === activeTabId)
+    const baseDocPath = (isInspector && inspector.pathOrUrl) || activeTab?.path || ''
+    const { path: normalizedPath, anchor } = resolveLinkTarget(rawHref, baseDocPath)
 
-    // Normalize file path
-    let normalizedPath = filePath
-    if (normalizedPath) {
-      if (normalizedPath.startsWith('./')) normalizedPath = normalizedPath.slice(1)
-      if (!normalizedPath.startsWith('/')) normalizedPath = `/${normalizedPath}`
-    }
-
-    const isSameFile = !normalizedPath || (activeTab && normalizedPath === activeTab.path)
+    const isSameFile = !normalizedPath || (!!baseDocPath && normalizedPath === baseDocPath)
 
     if (isSameFile) {
       // LINK OF THE SAME FILE
@@ -451,13 +439,8 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
         }
       } else {
         // Regular Click: preview ONLY the content of section #4-aaa in Side Inspector
-        if (anchor) {
-          const docPath =
-            (isInspector && useWorkspaceStore.getState().inspector.pathOrUrl) ||
-            (activeTab ? activeTab.path : '')
-          if (docPath) {
-            openInspector('doc', docPath, anchor, true)
-          }
+        if (anchor && baseDocPath) {
+          openInspector('doc', baseDocPath, anchor, true)
         }
       }
     } else {

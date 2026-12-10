@@ -935,11 +935,11 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
     const adapter = getFileSystemAdapter()
     try {
       if (type === 'doc') {
-        const { tabs, activeTabId } = get()
-        const activeTab = tabs.find((t) => t.id === activeTabId)
+        const { tabs } = get()
+        const matchingTab = tabs.find((t) => t.path === cleanPath)
         let rawContent = ''
-        if (activeTab && activeTab.path === cleanPath) {
-          rawContent = activeTab.content
+        if (matchingTab) {
+          rawContent = matchingTab.content
         } else {
           rawContent = await adapter.readFile(cleanPath)
         }

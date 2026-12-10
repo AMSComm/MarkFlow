@@ -20,6 +20,7 @@ import {
 import { useSettingsStore } from '../../stores/settingsStore'
 import { useWorkspaceStore } from '../../stores/workspaceStore'
 import { useSearchStore } from '../../stores/searchStore'
+import { resolveLinkTarget } from '../../utils/linkPath'
 
 interface CodeMirrorEditorProps {
   content: string
@@ -209,19 +210,11 @@ export const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
                   if (href.startsWith('http://') || href.startsWith('https://')) {
                     window.open(href, '_blank')
                   } else {
-                    const hashIdx = href.indexOf('#')
-                    let path = href
-                    let anchor: string | undefined = undefined
-                    if (hashIdx !== -1) {
-                      anchor = href.slice(hashIdx + 1)
-                      path = href.slice(0, hashIdx)
-                    }
                     const activeTab = useWorkspaceStore.getState().tabs.find((t) => t.id === tabId)
-                    const targetPath = path
-                      ? (path.startsWith('/') ? path : `/${path.replace(/^\.\//, '')}`)
-                      : (activeTab?.path || '')
-                    if (targetPath) {
-                      useWorkspaceStore.getState().openFile(targetPath, anchor)
+                    const { path: resolvedPath, anchor } = resolveLinkTarget(href, activeTab?.path)
+                    const targetPath = resolvedPath || activeTab?.path || ''
+                    if (targetPath && (resolvedPath || !anchor)) {
+                      useWorkspaceStore.getState().openFile(targetPath, anchor ?? undefined)
                     } else if (anchor) {
                       useWorkspaceStore.getState().scrollToAnchor(anchor)
                     }
